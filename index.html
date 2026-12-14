@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Schach</title>
+<meta name="theme-color" content="#1b1a17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Schach">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="home-head">
+      <div class="logo"><img src="pieces/wN.svg" alt=""></div>
+      <h1>Schach</h1>
+      <p class="sub">Üben, spielen, besser werden.</p>
+    </div>
+    <div class="cards">
+      <button class="card" data-go="play-setup">
+        <span class="card-ic">♟</span>
+        <span class="card-tx"><b>Gegen den Computer</b><small id="resume-hint">8 Stärkestufen, mit Tipps</small></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="card" data-go="puzzle">
+        <span class="card-ic">⚡</span>
+        <span class="card-tx"><b>Taktik-Training</b><small id="puzzle-rating-home">Rätsel lösen</small></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="card" data-go="analysis">
+        <span class="card-ic">🔍</span>
+        <span class="card-tx"><b>Freies Brett &amp; Analyse</b><small>Stellungen ausprobieren</small></span>
+        <span class="chev">›</span>
+      </button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <button class="link-btn" data-go="settings">⚙ Einstellungen</button>
+  </section>
+
+  <!-- PLAY SETUP -->
+  <section id="play-setup" class="screen">
+    <header class="bar"><button class="back" data-go="home">‹</button><h2>Neue Partie</h2><span></span></header>
+    <div class="setup">
+      <label class="setup-label">Deine Farbe</label>
+      <div class="seg" id="color-seg">
+        <button data-v="w" class="on"><img src="pieces/wK.svg" alt="">Weiß</button>
+        <button data-v="r">🎲 Zufall</button>
+        <button data-v="b"><img src="pieces/bK.svg" alt="">Schwarz</button>
+      </div>
+      <label class="setup-label">Stärke: <b id="level-name"></b></label>
+      <input type="range" id="level" min="1" max="8" value="2">
+      <div class="level-scale"><span>Anfänger</span><span>Meister</span></div>
+      <label class="check"><input type="checkbox" id="opt-hints" checked> Tipps und Zurücknehmen erlauben</label>
+      <label class="check"><input type="checkbox" id="opt-eval"> Bewertungsbalken anzeigen</label>
+      <button class="primary" id="start-game">Partie starten</button>
+      <button class="secondary hidden" id="resume-game">Letzte Partie fortsetzen</button>
+    </div>
+  </section>
+
+  <!-- GAME / PUZZLE / ANALYSIS share one board screen -->
+  <section id="board-screen" class="screen">
+    <header class="bar"><button class="back" id="board-back">‹</button><h2 id="board-title">Partie</h2><button class="icon-btn" id="flip" title="Brett drehen">⇅</button></header>
+    <div class="player top" id="player-top"><span class="pname"></span><span class="captured"></span></div>
+    <div class="board-wrap">
+      <div class="evalbar hidden" id="evalbar"><div class="evalfill" id="evalfill"></div><span id="evaltext"></span></div>
+      <div class="board" id="board"></div>
+    </div>
+    <div class="player bottom" id="player-bottom"><span class="pname"></span><span class="captured"></span></div>
+    <div class="status" id="status"></div>
+    <div class="moves" id="moves"></div>
+    <div class="controls" id="controls"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen">
+    <header class="bar"><button class="back" data-go="home">‹</button><h2>Einstellungen</h2><span></span></header>
+    <div class="setup">
+      <label class="setup-label">Brettfarben</label>
+      <div class="seg" id="theme-seg">
+        <button data-v="wood">Holz</button>
+        <button data-v="green">Grün</button>
+        <button data-v="blue">Blau</button>
+        <button data-v="gray">Grau</button>
+      </div>
+      <label class="check"><input type="checkbox" id="opt-sound" checked> Zuggeräusche</label>
+      <label class="check"><input type="checkbox" id="opt-coords" checked> Koordinaten anzeigen</label>
+      <label class="check"><input type="checkbox" id="opt-dests" checked> Mögliche Züge anzeigen</label>
+      <button class="secondary danger" id="reset-stats">Statistik zurücksetzen</button>
+      <p class="fine">Engine: Stockfish 19 (GPLv3) · Figuren: cburnett (GPLv2+) · Läuft komplett offline auf deinem Gerät.</p>
+    </div>
+  </section>
+</div>
+
+<div class="modal hidden" id="modal"><div class="modal-box" id="modal-box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
