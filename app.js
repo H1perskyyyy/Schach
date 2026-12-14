@@ -788,9 +788,11 @@ $("#reset-stats").onclick = () => modal(`<h3>Statistik zurücksetzen?</h3><p>Sie
 });
 
 // Android back button / swipe: go home from sub screens
-history.replaceState({ s: "home" }, "");
-window.addEventListener("popstate", () => { if (!$("#home").classList.contains("active")) { $("#board-back").click(); history.pushState({}, ""); } });
-history.pushState({}, "");
+try {
+  history.replaceState({ s: "home" }, "");
+  window.addEventListener("popstate", () => { if (!$("#home").classList.contains("active")) { $("#board-back").click(); history.pushState({}, ""); } });
+  history.pushState({}, "");
+} catch {}
 
 applySettings();
 renderHome();
