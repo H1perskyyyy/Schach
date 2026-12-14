@@ -32,6 +32,8 @@ export class Engine {
       if (myGen !== this.gen) return null;
       await this._cmdWait("isready", "readyok");
       this._send(`setoption name Skill Level value ${opts.skill ?? 20}`);
+      this._send(`setoption name UCI_LimitStrength value ${opts.elo ? "true" : "false"}`);
+      if (opts.elo) this._send(`setoption name UCI_Elo value ${opts.elo}`);
       this._send(`setoption name MultiPV value ${opts.multipv ?? 1}`);
       this._send(`position fen ${fen}`);
       return new Promise((res) => {

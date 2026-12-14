@@ -25,6 +25,13 @@ export class Board {
     this.arrowSvg.setAttribute("class", "arrows");
     this.arrowSvg.setAttribute("viewBox", "0 0 8 8");
     this.el.appendChild(this.arrowSvg);
+    this.userSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    this.userSvg.setAttribute("class", "arrows user");
+    this.userSvg.setAttribute("viewBox", "0 0 8 8");
+    this.el.appendChild(this.userSvg);
+    this.userArrows = new Set();
+    this.userCircles = new Set();
+    this.drawMode = false;
     this._layoutSquares();
   }
 
@@ -39,6 +46,7 @@ export class Board {
       d.className = "sq " + ((file + rank) % 2 ? "l" : "d");
       d.dataset.sq = sq;
       d.innerHTML = "";
+      d.insertAdjacentHTML("beforeend", `<span class="nm">${sq}</span>`);
       if (c === 0) d.insertAdjacentHTML("beforeend", `<span class="coord r">${rank + 1}</span>`);
       if (r === 7) d.insertAdjacentHTML("beforeend", `<span class="coord f">${FILES[file]}</span>`);
       this.squares[sq] = d;
@@ -62,6 +70,7 @@ export class Board {
     for (const [sq, p] of this.pieces) { p.el.style.transition = "none"; this._place(p.el, sq); }
     requestAnimationFrame(() => this.pieces.forEach((p) => (p.el.style.transition = "")));
     this._restyle();
+    this._drawUser();
   }
 
   // position: chess.js board() array
@@ -112,7 +121,28 @@ export class Board {
     this.check = check;
     this.selected = null;
     this.clearMarks();
+    this.clearUser();
     this._restyle();
+  }
+
+  // ----- user drawings (arrows & circles for thinking) -----
+  clearUser() { this.userArrows.clear(); this.userCircles.clear(); this._drawUser(); }
+  get hasUserMarks() { return this.userArrows.size + this.userCircles.size > 0; }
+  _drawUser(preview) {
+    const svg = this.userSvg;
+    svg.innerHTML = "";
+    const col = "#f0a020";
+    for (const sq of this.userCircles) {
+      const [x, y] = this._xy(sq);
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", x + .5); c.setAttribute("cy", y + .5); c.setAttribute("r", .44);
+      c.setAttribute("fill", "none"); c.setAttribute("stroke", col); c.setAttribute("stroke-width", ".08"); c.setAttribute("opacity", ".9");
+      svg.appendChild(c);
+    }
+    const list = [...this.userArrows].map((a) => a.split("-"));
+    if (preview && preview[0] !== preview[1]) list.push(preview);
+    for (const [f, t] of list) this._arrowInto(svg, f, t, col);
+    this.opts.onUserMarks?.(this.hasUserMarks);
   }
 
   _restyle() {
@@ -139,23 +169,24 @@ export class Board {
     this.el.querySelectorAll(".badge").forEach((b) => b.remove());
     Object.values(this.squares).forEach((d) => d.classList.remove("good", "wrong"));
   }
-  arrow(from, to, color = "#7fb04a") {
+  arrow(from, to, color = "#7fb04a") { this._arrowInto(this.arrowSvg, from, to, color); }
+  _arrowInto(svgEl, from, to, color) {
     const [x1, y1] = this._xy(from), [x2, y2] = this._xy(to);
     const ax = x1 + .5, ay = y1 + .5, bx = x2 + .5, by = y2 + .5;
     const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
     const ex = bx - ux * .32, ey = by - uy * .32;
     const ns = "http://www.w3.org/2000/svg";
     const id = "ah" + color.replace(/\W/g, "");
-    if (!this.arrowSvg.querySelector("#" + id)) {
+    if (!svgEl.querySelector("#" + id)) {
       const defs = document.createElementNS(ns, "defs");
       defs.innerHTML = `<marker id="${id}" orient="auto" markerWidth="4" markerHeight="4" refX="2.05" refY="2"><path d="M0,0 V4 L3,2 Z" fill="${color}"/></marker>`;
-      this.arrowSvg.appendChild(defs);
+      svgEl.appendChild(defs);
     }
     const l = document.createElementNS(ns, "line");
     l.setAttribute("x1", ax); l.setAttribute("y1", ay); l.setAttribute("x2", ex); l.setAttribute("y2", ey);
     l.setAttribute("stroke", color); l.setAttribute("stroke-width", ".16"); l.setAttribute("stroke-linecap", "round");
     l.setAttribute("opacity", ".85"); l.setAttribute("marker-end", `url(#${id})`);
-    this.arrowSvg.appendChild(l);
+    svgEl.appendChild(l);
   }
   markSquare(sq, cls) { this.squares[sq]?.classList.add(cls); }
   badge(sq, text, color) {
@@ -179,12 +210,20 @@ export class Board {
   }
 
   _bindInput() {
-    let drag = null;
+    let drag = null, draw = null;
+    this.el.addEventListener("contextmenu", (e) => e.preventDefault());
     this.el.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
       const sq = this._sqFromPoint(e.clientX, e.clientY);
       if (!sq) return;
       e.preventDefault();
+      this.opts.onSquare?.(sq);
+      if (this.drawMode || e.button === 2) {
+        draw = { from: sq, to: sq };
+        this.el.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (this.hasUserMarks && e.pointerType === "mouse") this.clearUser();
       // tap-to-move target
       if (this.selected && this.selected !== sq && this.opts.dests(this.selected).some((m) => m.to === sq)) {
         const from = this.selected;
@@ -204,6 +243,11 @@ export class Board {
       }
     });
     this.el.addEventListener("pointermove", (e) => {
+      if (draw) {
+        const sq = this._sqFromPoint(e.clientX, e.clientY);
+        if (sq && sq !== draw.to) { draw.to = sq; this._drawUser([draw.from, draw.to]); this.opts.onSquare?.(sq); }
+        return;
+      }
       if (!drag) return;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (!drag.moved && Math.hypot(dx, dy) < 6) return;
@@ -217,6 +261,15 @@ export class Board {
       if (over) this.squares[over].classList.add("over");
     });
     const end = (e) => {
+      if (draw) {
+        const d = draw; draw = null;
+        if (e.type !== "pointercancel") {
+          if (d.from === d.to) { this.userCircles.has(d.from) ? this.userCircles.delete(d.from) : this.userCircles.add(d.from); }
+          else { const k = d.from + "-" + d.to; this.userArrows.has(k) ? this.userArrows.delete(k) : this.userArrows.add(k); }
+        }
+        this._drawUser();
+        return;
+      }
       if (!drag) return;
       const d = drag; drag = null;
       Object.values(this.squares).forEach((s) => s.classList.remove("over"));

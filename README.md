@@ -2,10 +2,13 @@
 
 Eine Schach-App für das Handy (PWA), die auch offline funktioniert.
 
-- **Gegen den Computer** in 8 Stärkestufen (Stockfish 19), mit Tipps und Zugrücknahme
+- **Gegen Bots spielen**: 12 Gegner von 400 bis 3000 Elo, mit Elo-Wertung für dich
+- **Spracheingabe**: Züge sagen statt tippen („e4“, „Springer nimmt Läufer auf f3“, „kurze Rochade“)
+- **Eröffnungen lernen**: 19 Eröffnungen mit 57 Varianten und Erklärungen – Lernen, Abfragen, Üben
+- **Sprache & Koordinaten**: Felder finden, Felder ansagen, Züge ansagen, Sprach-Partie
 - **Taktik-Training**: Rätsel mit eigenem Rating und Serien-Zähler
 - **Partie-Analyse**: zeigt nach der Partie Patzer, Fehler und bessere Züge
-- **Freies Brett**: Stellungen ausprobieren, Engine-Bewertung live
+- **Pfeile zeichnen**: ✏️-Knopf (Handy) oder rechte Maustaste (PC)
 
 ## Auf den Home-Bildschirm
 

@@ -1,7 +1,8 @@
 // Offline support: cache everything on install, serve cache-first.
-const VERSION = "schach-v1";
+const VERSION = "schach-v2";
 const ASSETS = [
   "./", "index.html", "style.css", "app.js", "board.js", "engine.js", "lib/chess.js",
+  "core.js", "speech.js", "voice.js", "bots.js", "game.js", "analysis.js", "puzzle.js", "openings.js", "openings-data.js", "trainers.js",
   "engine/stockfish-19-lite-single.js", "engine/stockfish-19-lite-single.wasm",
   "puzzles.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",

@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schach</title>
-<meta name="claude:search" content="Schach-Trainings-App für das Handy mit dunklem Design und Holzbrett. Man spielt gegen den Computer in acht Stärkestufen, löst Taktik-Rätsel mit eigenem Rating und analysiert Partien auf Fehler. Ähnlich wie ein Schachtrainer oder Chess-Puzzle-App.">
+<meta name="claude:search" content="Schach-Trainings-App für das Handy mit dunklem Design und Holzbrett. Man spielt per Finger oder Sprache gegen Bots mit Elo-Stärken, lernt Eröffnungen mit Erklärungen, trainiert Koordinaten und löst Taktik-Rätsel. Ähnlich wie ein Schachtrainer oder Chess-Puzzle-App.">
 <meta name="theme-color" content="#1b1a17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,12 +23,22 @@
     <div class="home-head">
       <div class="logo"><img src="pieces/wN.svg" alt=""></div>
       <h1>Schach</h1>
-      <p class="sub">Üben, spielen, besser werden.</p>
+      <p class="sub" id="home-elo">Üben, spielen, besser werden.</p>
     </div>
     <div class="cards">
       <button class="card" data-go="play-setup">
         <span class="card-ic">♟</span>
-        <span class="card-tx"><b>Gegen den Computer</b><small id="resume-hint">8 Stärkestufen, mit Tipps</small></span>
+        <span class="card-tx"><b>Gegen Bots spielen</b><small id="resume-hint">12 Gegner von 400 bis 3000 Elo</small></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="card" data-go="openings">
+        <span class="card-ic">📚</span>
+        <span class="card-tx"><b>Eröffnungen lernen</b><small>19 Eröffnungen · Caro-Kann, Sizilianisch, Italienisch …</small></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="card" data-go="learn">
+        <span class="card-ic">🎤</span>
+        <span class="card-tx"><b>Sprache &amp; Koordinaten</b><small>Felder lernen, Züge ansagen, Sprach-Partie</small></span>
         <span class="chev">›</span>
       </button>
       <button class="card" data-go="puzzle">
@@ -48,33 +58,54 @@
 
   <!-- PLAY SETUP -->
   <section id="play-setup" class="screen">
-    <header class="bar"><button class="back" data-go="home">‹</button><h2>Neue Partie</h2><span></span></header>
+    <header class="bar"><button class="back" data-go="home" aria-label="Zurück">‹</button><h2>Gegner wählen</h2><span></span></header>
     <div class="setup">
+      <div class="bots" id="bots"></div>
       <label class="setup-label">Deine Farbe</label>
       <div class="seg" id="color-seg">
-        <button data-v="w" class="on"><img src="pieces/wK.svg" alt="">Weiß</button>
+        <button data-v="w"><img src="pieces/wK.svg" alt="">Weiß</button>
         <button data-v="r">🎲 Zufall</button>
         <button data-v="b"><img src="pieces/bK.svg" alt="">Schwarz</button>
       </div>
-      <label class="setup-label">Stärke: <b id="level-name"></b></label>
-      <input type="range" id="level" min="1" max="8" value="2">
-      <div class="level-scale"><span>Anfänger</span><span>Meister</span></div>
-      <label class="check"><input type="checkbox" id="opt-hints" checked> Tipps und Zurücknehmen erlauben</label>
+      <label class="check"><input type="checkbox" id="opt-hints"> <span>Tipps und Zurücknehmen erlauben<br><small>Partien mit Tipps zählen nicht für deine Elo</small></span></label>
       <label class="check"><input type="checkbox" id="opt-eval"> Bewertungsbalken anzeigen</label>
       <button class="primary" id="start-game">Partie starten</button>
       <button class="secondary hidden" id="resume-game">Letzte Partie fortsetzen</button>
     </div>
   </section>
 
-  <!-- GAME / PUZZLE / ANALYSIS share one board screen -->
+  <!-- OPENINGS -->
+  <section id="openings" class="screen">
+    <header class="bar"><button class="back" data-go="home" aria-label="Zurück">‹</button><h2>Eröffnungen</h2><span></span></header>
+    <div class="list" id="opening-list"></div>
+  </section>
+  <section id="opening-detail" class="screen">
+    <header class="bar"><button class="back" data-go="openings" aria-label="Zurück">‹</button><h2 id="op-title"></h2><span></span></header>
+    <div class="list" id="op-body"></div>
+  </section>
+
+  <!-- LEARN (voice & coordinates) -->
+  <section id="learn" class="screen">
+    <header class="bar"><button class="back" data-go="home" aria-label="Zurück">‹</button><h2>Sprache &amp; Koordinaten</h2><span></span></header>
+    <div class="list" id="learn-list"></div>
+  </section>
+
+  <!-- BOARD (game, puzzle, analysis, openings, trainers) -->
   <section id="board-screen" class="screen">
-    <header class="bar"><button class="back" id="board-back">‹</button><h2 id="board-title">Partie</h2><button class="icon-btn" id="flip" title="Brett drehen">⇅</button></header>
+    <header class="bar"><button class="back" id="board-back" aria-label="Zurück">‹</button><h2 id="board-title">Partie</h2><button class="icon-btn" id="flip" title="Brett drehen" aria-label="Brett drehen">⇅</button></header>
+    <div class="trainer-head hidden" id="trainer-head"></div>
     <div class="player top" id="player-top"><span class="pname"></span><span class="captured"></span></div>
     <div class="board-wrap">
       <div class="evalbar hidden" id="evalbar"><div class="evalfill" id="evalfill"></div><span id="evaltext"></span></div>
       <div class="board" id="board"></div>
     </div>
     <div class="player bottom" id="player-bottom"><span class="pname"></span><span class="captured"></span></div>
+    <div class="tools" id="board-tools">
+      <button class="tool" id="tool-draw" title="Pfeile zeichnen"><i>✏️</i><span>Pfeile</span></button>
+      <button class="tool hidden" id="tool-clear" title="Pfeile löschen"><i>🧽</i><span>Löschen</span></button>
+      <div class="readout" id="readout"><b>–</b><small>Tippe ein Feld an</small></div>
+      <button class="mic" id="mic" aria-label="Spracheingabe">🎤</button>
+    </div>
     <div class="status" id="status"></div>
     <div class="moves" id="moves"></div>
     <div class="controls" id="controls"></div>
@@ -82,7 +113,7 @@
 
   <!-- SETTINGS -->
   <section id="settings" class="screen">
-    <header class="bar"><button class="back" data-go="home">‹</button><h2>Einstellungen</h2><span></span></header>
+    <header class="bar"><button class="back" data-go="home" aria-label="Zurück">‹</button><h2>Einstellungen</h2><span></span></header>
     <div class="setup">
       <label class="setup-label">Brettfarben</label>
       <div class="seg" id="theme-seg">
@@ -91,11 +122,14 @@
         <button data-v="blue">Blau</button>
         <button data-v="gray">Grau</button>
       </div>
-      <label class="check"><input type="checkbox" id="opt-sound" checked> Zuggeräusche</label>
-      <label class="check"><input type="checkbox" id="opt-coords" checked> Koordinaten anzeigen</label>
-      <label class="check"><input type="checkbox" id="opt-dests" checked> Mögliche Züge anzeigen</label>
+      <label class="check"><input type="checkbox" id="opt-sound"> Zuggeräusche</label>
+      <label class="check"><input type="checkbox" id="opt-coords"> Koordinaten am Rand</label>
+      <label class="check"><input type="checkbox" id="opt-allcoords"> Feldnamen auf allen Feldern (zum Lernen)</label>
+      <label class="check"><input type="checkbox" id="opt-dests"> Mögliche Züge anzeigen</label>
+      <label class="check"><input type="checkbox" id="opt-speak"> Züge des Gegners vorlesen (wenn du sprichst)</label>
+      <label class="check"><input type="checkbox" id="opt-voiceauto"> Mikrofon beim Spielen automatisch einschalten</label>
       <button class="secondary danger" id="reset-stats">Statistik zurücksetzen</button>
-      <p class="fine">Engine: Stockfish 19 (GPLv3) · Figuren: cburnett (GPLv2+) · Läuft komplett offline auf deinem Gerät.</p>
+      <p class="fine">Engine: Stockfish 19 (GPLv3) · Figuren: cburnett (GPLv2+) · Spiel und Engine laufen offline auf deinem Gerät, nur die Spracherkennung braucht Internet.</p>
     </div>
   </section>
 </div>
